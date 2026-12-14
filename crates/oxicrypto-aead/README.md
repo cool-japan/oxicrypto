@@ -11,12 +11,12 @@ The crate is **Pure Rust** with `#![forbid(unsafe_code)]`, built on the RustCryp
 
 ```toml
 [dependencies]
-oxicrypto-aead = "0.3.1"
+oxicrypto-aead = "0.3.2"
 ```
 
 ```toml
 # Inherit std from oxicrypto-core
-oxicrypto-aead = { version = "0.3.1", features = ["std"] }
+oxicrypto-aead = { version = "0.3.2", features = ["std"] }
 ```
 
 ## Quick Start
