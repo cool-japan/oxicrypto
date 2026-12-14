@@ -128,4 +128,4 @@ Available with the `std` feature: `sha256_hex`, `sha384_hex`, `sha512_hex`, `sha
 
 ## License
 
-Apache-2.0 — COOLJAPAN OU (Team Kitasan)
+Apache-2.0 — COOLJAPAN OU (Team KitaSan)

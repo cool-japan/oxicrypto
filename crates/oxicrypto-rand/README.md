@@ -143,4 +143,4 @@ All fallible operations return `oxicrypto_core::CryptoError`. The variants this 
 
 ## License
 
-Apache-2.0 — COOLJAPAN OU (Team Kitasan)
+Apache-2.0 — COOLJAPAN OU (Team KitaSan)

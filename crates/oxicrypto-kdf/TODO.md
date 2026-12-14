@@ -110,7 +110,7 @@ HKDF (SHA-256/384/512, plus split HKDF-Extract/HKDF-Expand and HKDF-Expand-Label
 - [x] Compare bcrypt cost=12 vs Argon2id INTERACTIVE latency (done 2026-06-03 — `benches/kdf_bench.rs::bench_bcrypt_vs_argon2id`)
 
 ## Integration
-- [ ] Track upstream stable release: `argon2` 0.6.0 stable — update Cargo.toml when RC graduates [BLOCKED: upstream. Re-verified 2026-07-17 via `cargo search`: the newest crates.io release is still `0.6.0-rc.8`. The last *stable* line is 0.5.3, which is OLDER than rc.8, so the Latest-crates policy correctly keeps the workspace pin at `0.6.0-rc.8`. No bump possible until 0.6.0 final ships.]
+- [x] Track upstream stable release: `argon2` 0.6.0 stable — update Cargo.toml when RC graduates (done 2026-12-14, 0.3.1: workspace is on `argon2` 0.6.0 final; earlier note from 2026-07-17: newest release was still `0.6.0-rc.8`)
 - [x] Wire salt generation to `oxicrypto-rand` OxiRng (done 2026-06-03 — `generate_salt(rng, len)` in `src/lib.rs` takes `&mut oxicrypto_rand::OxiRng` directly; `generate_salt_16()`/`generate_salt_32()` use `oxicrypto_rand::random_bytes`)
 - [ ] Ensure HKDF uses `oxicrypto-mac` HMAC internally (currently uses `hkdf` crate directly; consider whether wrapping adds value or just indirection) [DEFERRED: adds indirection without security benefit; revisit if oxicrypto-mac gains FIPS compliance value]
 - [ ] Provide KDF algorithm negotiation for OxiTLS: TLS 1.3 key schedule uses HKDF-Expand-Label [BLOCKED on `oxicrypto-tls` design; `hkdf_expand_label_sha256/sha384` already implemented in `src/hkdf_label.rs`]

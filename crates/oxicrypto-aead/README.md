@@ -149,4 +149,4 @@ The crate does not currently declare `#![no_std]` at its crate root, so it links
 
 ## License
 
-Apache-2.0 — COOLJAPAN OU (Team Kitasan)
+Apache-2.0 — COOLJAPAN OU (Team KitaSan)

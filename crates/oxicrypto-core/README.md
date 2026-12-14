@@ -129,4 +129,4 @@ For convenience the crate root re-exports `Box`, `String`, `Vec` (from `alloc`),
 
 ## License
 
-Apache-2.0 — COOLJAPAN OU (Team Kitasan)
+Apache-2.0 — COOLJAPAN OU (Team KitaSan)

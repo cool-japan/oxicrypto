@@ -35,4 +35,4 @@ dependency pins.
 
 ## Maintainer
 
-COOLJAPAN OU (Team Kitasan)
+COOLJAPAN OU (Team KitaSan)

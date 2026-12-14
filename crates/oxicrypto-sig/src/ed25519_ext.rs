@@ -22,11 +22,13 @@
 //!
 //! # Architecture note
 //!
-//! This implementation uses the `curve25519-dalek 4.x` group primitives and
-//! SHA-512 directly, bypassing `ed25519-dalek`'s `sign_prehashed`/`with_context`
-//! APIs which are gated behind the `digest` feature on `digest 0.10` — a version
-//! incompatible with the workspace's `digest 0.11` chain. The underlying Ed25519
-//! arithmetic follows RFC 8032 §5.1 exactly.
+//! This implementation uses the `curve25519-dalek` group primitives and SHA-512
+//! directly rather than `ed25519-dalek`'s `sign_prehashed`/`with_context` APIs:
+//! `ed25519-dalek` offers no Ed25519ctx (`phflag = 0` with a context) at all, and
+//! its Ed25519ph entry points take a `Digest` state, whereas
+//! [`ed25519ph_sign_prehash`] / [`ed25519ph_verify_prehash`] accept an already
+//! computed 64-byte SHA-512 value. The underlying Ed25519 arithmetic follows
+//! RFC 8032 §5.1 exactly.
 //!
 //! RFC reference: <https://www.rfc-editor.org/rfc/rfc8032.html>
 

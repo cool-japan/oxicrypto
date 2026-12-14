@@ -160,7 +160,7 @@ Facade crate (~1,519 SLOC across lib.rs, version.rs, and algo/{aead,hash,kdf,kex
   - Added `SlhDsaSha2_128s`, `SlhDsaSha2_128f`, `SlhDsaSha2_256s`, `SlhDsaSha2_256f`, `SlhDsaShake128s`, `SlhDsaShake128f` variants to `PqSigAlgo`
   - Updated `pq_sig_generate()` dispatch for all 9 variants
   - Updated `Display` / `FromStr` / `TryFrom<&str>` for all 9 variants
-- [x] SA-8: Wire AES-SIV — NOTE: AES-SIV dropped (aead 0.6 incompatible); AES-KW added instead (done 2026-05-25)
+- [x] SA-8: Wire AES-SIV — NOTE: AES-SIV not wired up (no AES-SIV backend in `oxicrypto-aead` yet; not a dependency conflict — the workspace is on `aead` 0.6, which `aes-siv` 0.8.0 targets); AES-KW added instead (done 2026-05-25)
   - `AesKeyWrap128`/`AesKeyWrap256` variants added to `AlgorithmId` in oxicrypto-core
 - [x] SA-8: Re-export AES Key Wrap + SealedBox (done 2026-05-25)
   - `aes128_key_wrap`, `aes128_key_unwrap`, `aes256_key_wrap`, `aes256_key_unwrap` re-exported

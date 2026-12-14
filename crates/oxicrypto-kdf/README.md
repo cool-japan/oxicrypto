@@ -164,4 +164,4 @@ Passwords are truncated at 72 bytes (standard `$2b$` semantics). Verified agains
 
 ## License
 
-Apache-2.0 — COOLJAPAN OU (Team Kitasan)
+Apache-2.0 — COOLJAPAN OU (Team KitaSan)

@@ -4,13 +4,28 @@ All notable changes to OxiCrypto are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.1] - Unreleased
+## [0.3.1] - 2026-12-14
 
 ### Added
 
+- **`crates/oxicrypto-hash/formal/`** — a standalone verification package (`oxicrypto-hash-formal`, its own workspace, `publish = false`) with ten cargo-formal harnesses over the digest-length, builder and name API of `oxicrypto-hash`, and an `EXPECTED.toml` that records the verdict of each obligation. It is not a member of the root workspace and is not part of any published crate.
+
 ### Changed
 
+- **One-shot digest helpers no longer go through a fallible path** (oxicrypto) — `sha256`, `sha512` and `blake3` call the infallible `hash_fixed` instead of `Hash::hash` plus `expect`. The digests are the same.
+- **Ed25519 key expansion** (oxicrypto-sig) — `ed25519_ext` fills its 32-byte scalar with `copy_from_slice` instead of `try_into().expect`. No behaviour change.
+- **Pre-release dependency pins moved to their final releases** (workspace) — `rsa` 0.10.0-rc.18 → 0.10.0, `p384` 0.14.0-rc.15 → 0.14.0, `p521` 0.14.0-rc.15 → 0.14.1, `k256` 0.14.0-rc.15 → 0.14.0, `argon2` 0.6.0-rc.8 → 0.6.0, `aes-gcm-siv` 0.12.0-rc.3 → 0.12.1, `ocb3` 0.2.0-rc.3 → 0.2.0, `ccm` 0.6.0-rc.3 → 0.6.1, `blake2` 0.11.0-rc.6 → 0.11.0, `slh-dsa` 0.2.0-rc.5 → 0.2.0. `ed448-goldilocks` and `x448` stay on their pre-releases (no final 0.14 on crates.io yet).
+- **`rsa` 0.10 type names** (oxicrypto-sig) — `rsa::RsaPrivateKey` / `rsa::RsaPublicKey` (deprecated aliases in `rsa` 0.10.0) replaced by `rsa::PrivateKey` / `rsa::PublicKey`. No public API change.
+- **Dependency upgrades** (workspace) — majors: `ed25519-dalek` 2.2.0 → 3.0.0, `x25519-dalek` 2.0.1 → 3.0.0, `curve25519-dalek` 4.1.3 → 5.1.0 (still exactly one `curve25519-dalek` in the tree). The dalek 5 line is on the same RustCrypto generation as the rest of the workspace (`digest` 0.11, `sha2` 0.11, `rand_core` 0.10, `signature` 3), so `digest` 0.10, `sha2` 0.10, `rand_core` 0.6, `signature` 2 and their dependants leave the lock file. No source change was needed beyond comments; `oxicrypto-sig`'s `std` feature now enables `ed25519-dalek/alloc`, because `ed25519-dalek` 3 removed its `std` feature. **Semver note:** `oxicrypto_sig::frost` and `oxicrypto_sig::musig2::aggregate_keys` take and return `curve25519_dalek::{Scalar, EdwardsPoint}`, so their signatures now name `curve25519-dalek` 5 types; code that passes `curve25519-dalek` 4 values to them must move its own `curve25519-dalek` requirement to 5.1. Nothing else in the public API of the published crates names a dalek type. Compatible: `sha2` 0.11.3, `blake3` 1.8.9, `aes-gcm` 0.11.1, `aes` 0.9.4 (also the `aes-cipher05` alias), `chacha20` 0.10.2, `getrandom` 0.4.4, `zeroize` 1.9.2, `serde` 1.0.230, `poly1305` 0.9.1, `ml-kem` 0.3.8, `ml-dsa` 0.1.3, `cpufeatures` 0.3.2, `aws-lc-rs` 1.20.0, `cryptoki` 0.12.1.
+
 ### Fixed
+
+- **`oxicrypto-sig` 0.3.0 fails to build on a fresh dependency resolve** — the requirement `rsa = "0.10.0-rc.18"` now resolves to `rsa` 0.10.0 (released 2026-11-08), which moved the `rsa::pkcs1v15` module behind a new, non-default `pkcs1v15` feature. With `default-features = false`, `use rsa::pkcs1v15;` failed with E0432, so any crate depending on `oxicrypto-sig` 0.3.0 (or the `oxicrypto` facade) without an existing lock file could not compile. The workspace now requires `rsa` 0.10.0 with `features = ["encoding", "pkcs1v15"]`.
+
+### Security
+
+- **RUSTSEC-2026-0620: scalar multiplication arithmetic bug in the `curve25519-dalek` AVX-512 backend** (oxicrypto-sig) — on x86_64, the AVX-512 backend of `curve25519-dalek` 1.1.0–5.0.0 could return incorrect results for Edwards or Ristretto computations that include a scalar multiplication on an attacker-chosen point; the `serial`, `fiat` and `simd` (AVX2) backends are not affected. For `curve25519-dalek` 4.0.0–4.1.3, the version 0.3.0 resolved to, the advisory lists only builds made with a nightly compiler and run on a CPU with `avx512ifma` and `avx512vl` (runtime backend selection); stable-compiler builds do not use that backend. The advisory states that the x-only multiplication used by `x25519-dalek` is unaffected, and that for `ed25519-dalek` the worst case is a valid signature under an attacker-chosen public key being rejected. 0.3.1 requires `curve25519-dalek` >= 5.1.0, which contains the fix.
+- **Curve25519 secrets are wiped on drop in every build** (oxicrypto-sig, oxicrypto-kex, oxicrypto-pq) — `ed25519-dalek` and `x25519-dalek` are now built with their `zeroize` feature unconditionally. Until 0.3.0, `ed25519-dalek` got it only through `oxicrypto-sig`'s `std` feature, and `x25519-dalek` never did: the `StaticSecret` and `SharedSecret` values that X25519 key agreement, X25519 key generation and the X-Wing hybrid KEM create internally were dropped without being cleared. The `SecretKey` / `SecretVec` containers that the public API returns were already zeroize-on-drop and are unchanged. No API change.
 
 ## [0.3.0] - 2026-08-06
 
@@ -247,6 +262,7 @@ versions in `Cargo.toml`. No custom cryptographic primitives are written.
 The default feature set is 100% Pure Rust with zero `*-sys` crates.
 Bounded FFI adapters (aws-lc, pkcs11) are strictly feature-gated.
 
+[0.3.1]: https://github.com/cool-japan/oxicrypto/releases/tag/v0.3.1
 [0.3.0]: https://github.com/cool-japan/oxicrypto/releases/tag/v0.3.0
 [0.2.1]: https://github.com/cool-japan/oxicrypto/releases/tag/v0.2.1
 [0.2.0]: https://github.com/cool-japan/oxicrypto/releases/tag/v0.2.0

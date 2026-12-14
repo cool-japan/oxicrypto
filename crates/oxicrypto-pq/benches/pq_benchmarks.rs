@@ -378,10 +378,9 @@ fn bench_slh_dsa_sha2_128f(c: &mut Criterion) {
 //  post-quantum alternative.  These benches run in the same process so the
 //  latency numbers are directly comparable.
 //
-//  Note: x25519-dalek uses rand_core 0.6.x which is incompatible with the
-//  workspace rand_core 0.10.x.  We therefore drive keygen via fixed-byte
-//  arrays (StaticSecret::from([u8;32])) to avoid a version-mismatch error
-//  while still benchmarking the actual X25519 math.
+//  Note: keygen is driven from fixed-byte arrays (StaticSecret::from([u8;32]))
+//  so every iteration does the same work and no RNG cost is measured, while
+//  still benchmarking the actual X25519 math.
 // ─────────────────────────────────────────────────────────────────────────────
 
 fn bench_x25519(c: &mut Criterion) {
@@ -423,9 +422,9 @@ fn bench_x25519(c: &mut Criterion) {
 //  Ed25519 is the fastest classical signature scheme; ML-DSA-65 is the
 //  NIST-recommended post-quantum alternative at category-3 security.
 //
-//  Note: ed25519-dalek uses rand_core 0.6.x; we use `SigningKey::from_bytes`
-//  with a fixed 32-byte seed to avoid the rand_core version mismatch while
-//  still benchmarking the actual Ed25519 sign / verify operations.
+//  Note: we use `SigningKey::from_bytes` with a fixed 32-byte seed so the
+//  keys are deterministic and no RNG cost is measured, while still
+//  benchmarking the actual Ed25519 sign / verify operations.
 // ─────────────────────────────────────────────────────────────────────────────
 
 fn bench_ed25519(c: &mut Criterion) {

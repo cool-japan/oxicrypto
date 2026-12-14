@@ -1,6 +1,6 @@
 # OxiCrypto
 
-**Version 0.3.0 — Released 2026-08-06**
+**Version 0.3.1 — Released 2026-12-14**
 
 OxiCrypto is the COOLJAPAN-blessed Pure Rust cryptographic primitives layer:
 hashes, MACs, AEADs, signatures, key exchange, KDFs, password hashing, PRNGs,
@@ -12,7 +12,7 @@ The non-negotiable goal: a fresh `rust:slim` container running
 `cargo build --no-default-features` succeeds with zero `apt-get install` and no
 C toolchain.
 
-## Status: v0.3.0 — All milestones M0–M5 complete
+## Status: v0.3.1 — All milestones M0–M5 complete
 
 | Milestone | Description | Status |
 |-----------|-------------|--------|
@@ -24,11 +24,11 @@ C toolchain.
 | M5 | Bounded FFI: aws-lc adapter (FIPS), PKCS#11 HSM adapter | Done |
 | Post-M5 | BLAKE2, XOFs, KMAC, HPKE, SLH-DSA, hybrid KEMs, BIP-340, FROST | Done |
 
-**Test coverage:** 1627 tests pass with `cargo nextest run --workspace` (default features), plus 26 passing doctests (9 `#[ignore]`d). 25 tests are `#[ignore]`-gated as slow: 18 SLH-DSA `-s`-parameter variants + 2 ML-KEM-1024 property tests (`oxicrypto-pq`), 4 RSA-2048-keygen-latency tests (`oxicrypto-sig`), and 1 large-vector (~1 GiB) scrypt KAT (`oxicrypto-kdf`). Includes RFC 8032 §7.4 KATs for Ed448ph and Ed448ctx.
+**Test coverage:** 1627 tests pass with `cargo nextest run --workspace` (default features), plus 27 passing doctests (9 `#[ignore]`d). 25 tests are `#[ignore]`-gated as slow: 18 SLH-DSA `-s`-parameter variants + 2 ML-KEM-1024 property tests (`oxicrypto-pq`), 4 RSA-2048-keygen-latency tests (`oxicrypto-sig`), and 1 large-vector (~1 GiB) scrypt KAT (`oxicrypto-kdf`). Includes RFC 8032 §7.4 KATs for Ed448ph and Ed448ctx.
 
 **Validation matrix:** the workspace is validated with **default features only**. `--all-features` additionally switches on the two bounded-FFI adapter crates (`oxicrypto-adapter-aws-lc`, `oxicrypto-adapter-pkcs11`), which need a C toolchain plus system libraries and are therefore outside the Pure-Rust validation matrix; their FFI-backed tests are gated off in every number quoted here. Exercising either adapter requires a machine with that C build environment and is not part of this project's validation matrix.
 
-**SLOC:** ~48,717 lines of Rust across 14 crates (227 files; excludes the 5 nightly-only `fuzz/` crates).
+**SLOC:** ~48,706 lines of Rust across 14 crates (227 files, `tokei` 2026-12-14; excludes the 5 nightly-only `fuzz/` crates and the standalone, unpublished `crates/oxicrypto-hash/formal/` verification package, which is not a workspace member — it adds ~198 lines).
 
 ## Workspace Crates
 
@@ -195,4 +195,4 @@ Rust **1.89** (edition 2021).
 
 ## License
 
-Apache-2.0 — Copyright COOLJAPAN OU (Team Kitasan)
+Apache-2.0 — Copyright COOLJAPAN OU (Team KitaSan)

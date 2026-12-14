@@ -75,7 +75,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! oxicrypto-aead = { version = "...", features = ["rand"] }
+//! oxicrypto-aead = { version = "0.3.1", features = ["rand"] }
 //! ```
 
 extern crate alloc;
