@@ -13,7 +13,7 @@ categories = ["cryptography"]
 
 [features]
 default = []
-std = ["ed25519-dalek/std", "oxicrypto-core/std"]
+std = ["ed25519-dalek/alloc", "oxicrypto-core/std"]
 
 [dependencies]
 oxicrypto-core.workspace = true

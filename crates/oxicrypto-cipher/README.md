@@ -11,12 +11,12 @@ The crate is **Pure Rust** with `#![forbid(unsafe_code)]`, wrapping the RustCryp
 
 ```toml
 [dependencies]
-oxicrypto-cipher = "0.3.0"
+oxicrypto-cipher = "0.3.1"
 ```
 
 ```toml
 # Inherit std from oxicrypto-core
-oxicrypto-cipher = { version = "0.3.0", features = ["std"] }
+oxicrypto-cipher = { version = "0.3.1", features = ["std"] }
 ```
 
 ## Quick Start
@@ -87,4 +87,4 @@ All three functions return [`oxicrypto_core::CryptoError`]:
 
 ## License
 
-Apache-2.0 — COOLJAPAN OU (Team Kitasan)
+Apache-2.0 — COOLJAPAN OU (Team KitaSan)

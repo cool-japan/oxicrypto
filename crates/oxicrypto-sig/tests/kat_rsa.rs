@@ -3,7 +3,7 @@
 //! The RSA-2048 test key pair was generated with a fixed ChaCha20Rng seed=0x42,
 //! ensuring deterministic results across runs.
 //!
-//! IMPORTANT: We do NOT call RsaPrivateKey::new() here — it is slow (100ms+).
+//! IMPORTANT: We do NOT call rsa::PrivateKey::new() here — it is slow (100ms+).
 //! Instead we embed a pre-generated 2048-bit DER key.
 
 use oxicrypto_core::CryptoError;

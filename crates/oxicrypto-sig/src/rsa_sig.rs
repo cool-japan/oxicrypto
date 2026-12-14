@@ -30,68 +30,68 @@ use rsa::signature::{RandomizedSigner, SignatureEncoding, Verifier as RsaVerifie
 use rsa::traits::{Decryptor, RandomizedEncryptor};
 use sha2::{Sha256, Sha384, Sha512};
 
-/// Shared helper: import `RsaPrivateKey` from PKCS#1 DER bytes.
-fn rsa_private_key_from_pkcs1_der(der: &[u8]) -> Result<rsa::RsaPrivateKey, CryptoError> {
+/// Shared helper: import `rsa::PrivateKey` from PKCS#1 DER bytes.
+fn rsa_private_key_from_pkcs1_der(der: &[u8]) -> Result<rsa::PrivateKey, CryptoError> {
     use rsa::pkcs1::DecodeRsaPrivateKey;
-    rsa::RsaPrivateKey::from_pkcs1_der(der).map_err(|_| CryptoError::InvalidKey)
+    rsa::PrivateKey::from_pkcs1_der(der).map_err(|_| CryptoError::InvalidKey)
 }
 
-/// Shared helper: export `RsaPrivateKey` to PKCS#1 DER bytes.
-fn rsa_private_key_to_pkcs1_der(key: &rsa::RsaPrivateKey) -> Result<Vec<u8>, CryptoError> {
+/// Shared helper: export `rsa::PrivateKey` to PKCS#1 DER bytes.
+fn rsa_private_key_to_pkcs1_der(key: &rsa::PrivateKey) -> Result<Vec<u8>, CryptoError> {
     use rsa::pkcs1::EncodeRsaPrivateKey;
     let doc = key.to_pkcs1_der().map_err(|_| CryptoError::InvalidKey)?;
     Ok(doc.as_bytes().to_vec())
 }
 
-/// Shared helper: import `RsaPrivateKey` from PKCS#8 PEM string.
-fn rsa_private_key_from_pkcs8_pem(pem: &str) -> Result<rsa::RsaPrivateKey, CryptoError> {
-    rsa::RsaPrivateKey::from_pkcs8_pem(pem).map_err(|_| CryptoError::InvalidKey)
+/// Shared helper: import `rsa::PrivateKey` from PKCS#8 PEM string.
+fn rsa_private_key_from_pkcs8_pem(pem: &str) -> Result<rsa::PrivateKey, CryptoError> {
+    rsa::PrivateKey::from_pkcs8_pem(pem).map_err(|_| CryptoError::InvalidKey)
 }
 
-/// Shared helper: export `RsaPrivateKey` to PKCS#8 PEM string.
-fn rsa_private_key_to_pkcs8_pem(key: &rsa::RsaPrivateKey) -> Result<String, CryptoError> {
+/// Shared helper: export `rsa::PrivateKey` to PKCS#8 PEM string.
+fn rsa_private_key_to_pkcs8_pem(key: &rsa::PrivateKey) -> Result<String, CryptoError> {
     let pem = key
         .to_pkcs8_pem(LineEnding::LF)
         .map_err(|_| CryptoError::InvalidKey)?;
     Ok(pem.to_string())
 }
 
-/// Shared helper: import `RsaPrivateKey` from PKCS#1 PEM string.
-fn rsa_private_key_from_pkcs1_pem(pem: &str) -> Result<rsa::RsaPrivateKey, CryptoError> {
+/// Shared helper: import `rsa::PrivateKey` from PKCS#1 PEM string.
+fn rsa_private_key_from_pkcs1_pem(pem: &str) -> Result<rsa::PrivateKey, CryptoError> {
     use rsa::pkcs1::DecodeRsaPrivateKey;
-    rsa::RsaPrivateKey::from_pkcs1_pem(pem).map_err(|_| CryptoError::InvalidKey)
+    rsa::PrivateKey::from_pkcs1_pem(pem).map_err(|_| CryptoError::InvalidKey)
 }
 
-/// Shared helper: import `RsaPublicKey` from PKCS#1 DER bytes.
-fn rsa_public_key_from_pkcs1_der(der: &[u8]) -> Result<rsa::RsaPublicKey, CryptoError> {
+/// Shared helper: import `rsa::PublicKey` from PKCS#1 DER bytes.
+fn rsa_public_key_from_pkcs1_der(der: &[u8]) -> Result<rsa::PublicKey, CryptoError> {
     use rsa::pkcs1::DecodeRsaPublicKey;
-    rsa::RsaPublicKey::from_pkcs1_der(der).map_err(|_| CryptoError::InvalidKey)
+    rsa::PublicKey::from_pkcs1_der(der).map_err(|_| CryptoError::InvalidKey)
 }
 
-/// Shared helper: export `RsaPublicKey` to PKCS#1 DER bytes.
-fn rsa_public_key_to_pkcs1_der(key: &rsa::RsaPublicKey) -> Result<Vec<u8>, CryptoError> {
+/// Shared helper: export `rsa::PublicKey` to PKCS#1 DER bytes.
+fn rsa_public_key_to_pkcs1_der(key: &rsa::PublicKey) -> Result<Vec<u8>, CryptoError> {
     use rsa::pkcs1::EncodeRsaPublicKey;
     let doc = key.to_pkcs1_der().map_err(|_| CryptoError::InvalidKey)?;
     Ok(doc.as_bytes().to_vec())
 }
 
-/// Shared helper: import `RsaPublicKey` from SPKI PEM string.
-fn rsa_public_key_from_spki_pem(pem: &str) -> Result<rsa::RsaPublicKey, CryptoError> {
-    rsa::RsaPublicKey::from_public_key_pem(pem).map_err(|_| CryptoError::InvalidKey)
+/// Shared helper: import `rsa::PublicKey` from SPKI PEM string.
+fn rsa_public_key_from_spki_pem(pem: &str) -> Result<rsa::PublicKey, CryptoError> {
+    rsa::PublicKey::from_public_key_pem(pem).map_err(|_| CryptoError::InvalidKey)
 }
 
-/// Shared helper: export `RsaPublicKey` to SPKI PEM string.
-fn rsa_public_key_to_spki_pem(key: &rsa::RsaPublicKey) -> Result<String, CryptoError> {
+/// Shared helper: export `rsa::PublicKey` to SPKI PEM string.
+fn rsa_public_key_to_spki_pem(key: &rsa::PublicKey) -> Result<String, CryptoError> {
     let pem = key
         .to_public_key_pem(LineEnding::LF)
         .map_err(|_| CryptoError::InvalidKey)?;
     Ok(pem)
 }
 
-/// Shared helper: import `RsaPublicKey` from PKCS#1 PEM string.
-fn rsa_public_key_from_pkcs1_pem(pem: &str) -> Result<rsa::RsaPublicKey, CryptoError> {
+/// Shared helper: import `rsa::PublicKey` from PKCS#1 PEM string.
+fn rsa_public_key_from_pkcs1_pem(pem: &str) -> Result<rsa::PublicKey, CryptoError> {
     use rsa::pkcs1::DecodeRsaPublicKey;
-    rsa::RsaPublicKey::from_pkcs1_pem(pem).map_err(|_| CryptoError::InvalidKey)
+    rsa::PublicKey::from_pkcs1_pem(pem).map_err(|_| CryptoError::InvalidKey)
 }
 
 // ── RSA PKCS#1v15 SHA-256 ──────────────────────────────────────────────────
@@ -107,7 +107,7 @@ impl RsaPkcs1v15Sha256Signer {
     /// Construct from DER-encoded PKCS#8 private key bytes.
     pub fn from_pkcs8_der(der: &[u8]) -> Result<Self, CryptoError> {
         let private_key =
-            rsa::RsaPrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             signing_key: pkcs1v15::SigningKey::<Sha256>::new(private_key),
         })
@@ -165,7 +165,7 @@ impl RsaPkcs1v15Sha256Verifier {
     /// Construct from DER-encoded SubjectPublicKeyInfo bytes.
     pub fn from_spki_der(der: &[u8]) -> Result<Self, CryptoError> {
         let public_key =
-            rsa::RsaPublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             verifying_key: pkcs1v15::VerifyingKey::<Sha256>::new(public_key),
         })
@@ -224,7 +224,7 @@ impl RsaPkcs1v15Sha384Signer {
     /// Construct from DER-encoded PKCS#8 private key bytes.
     pub fn from_pkcs8_der(der: &[u8]) -> Result<Self, CryptoError> {
         let private_key =
-            rsa::RsaPrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             signing_key: pkcs1v15::SigningKey::<Sha384>::new(private_key),
         })
@@ -282,7 +282,7 @@ impl RsaPkcs1v15Sha384Verifier {
     /// Construct from DER-encoded SubjectPublicKeyInfo bytes.
     pub fn from_spki_der(der: &[u8]) -> Result<Self, CryptoError> {
         let public_key =
-            rsa::RsaPublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             verifying_key: pkcs1v15::VerifyingKey::<Sha384>::new(public_key),
         })
@@ -341,7 +341,7 @@ impl RsaPkcs1v15Sha512Signer {
     /// Construct from DER-encoded PKCS#8 private key bytes.
     pub fn from_pkcs8_der(der: &[u8]) -> Result<Self, CryptoError> {
         let private_key =
-            rsa::RsaPrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             signing_key: pkcs1v15::SigningKey::<Sha512>::new(private_key),
         })
@@ -399,7 +399,7 @@ impl RsaPkcs1v15Sha512Verifier {
     /// Construct from DER-encoded SubjectPublicKeyInfo bytes.
     pub fn from_spki_der(der: &[u8]) -> Result<Self, CryptoError> {
         let public_key =
-            rsa::RsaPublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             verifying_key: pkcs1v15::VerifyingKey::<Sha512>::new(public_key),
         })
@@ -458,7 +458,7 @@ impl RsaPssSha256Signer {
     /// Construct from DER-encoded PKCS#8 private key bytes.
     pub fn from_pkcs8_der(der: &[u8]) -> Result<Self, CryptoError> {
         let private_key =
-            rsa::RsaPrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             signing_key: pss::SigningKey::<Sha256>::new(private_key),
         })
@@ -516,7 +516,7 @@ impl RsaPssSha256Verifier {
     /// Construct from DER-encoded SubjectPublicKeyInfo bytes.
     pub fn from_spki_der(der: &[u8]) -> Result<Self, CryptoError> {
         let public_key =
-            rsa::RsaPublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             verifying_key: pss::VerifyingKey::<Sha256>::new(public_key),
         })
@@ -575,7 +575,7 @@ impl RsaPssSha384Signer {
     /// Construct from DER-encoded PKCS#8 private key bytes.
     pub fn from_pkcs8_der(der: &[u8]) -> Result<Self, CryptoError> {
         let private_key =
-            rsa::RsaPrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             signing_key: pss::SigningKey::<Sha384>::new(private_key),
         })
@@ -633,7 +633,7 @@ impl RsaPssSha384Verifier {
     /// Construct from DER-encoded SubjectPublicKeyInfo bytes.
     pub fn from_spki_der(der: &[u8]) -> Result<Self, CryptoError> {
         let public_key =
-            rsa::RsaPublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             verifying_key: pss::VerifyingKey::<Sha384>::new(public_key),
         })
@@ -692,7 +692,7 @@ impl RsaPssSha512Signer {
     /// Construct from DER-encoded PKCS#8 private key bytes.
     pub fn from_pkcs8_der(der: &[u8]) -> Result<Self, CryptoError> {
         let private_key =
-            rsa::RsaPrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PrivateKey::from_pkcs8_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             signing_key: pss::SigningKey::<Sha512>::new(private_key),
         })
@@ -750,7 +750,7 @@ impl RsaPssSha512Verifier {
     /// Construct from DER-encoded SubjectPublicKeyInfo bytes.
     pub fn from_spki_der(der: &[u8]) -> Result<Self, CryptoError> {
         let public_key =
-            rsa::RsaPublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
+            rsa::PublicKey::from_public_key_der(der).map_err(|_| CryptoError::InvalidKey)?;
         Ok(Self {
             verifying_key: pss::VerifyingKey::<Sha512>::new(public_key),
         })
@@ -827,7 +827,7 @@ pub fn rsa_generate_keypair(bit_size: usize) -> Result<(Vec<u8>, Vec<u8>), Crypt
     // Use UnwrapErr to bridge TryCryptoRng → CryptoRng (Error = Infallible).
     // SysRng failures are fatal (OS entropy unavailable), so panicking is appropriate.
     let mut rng = UnwrapErr(SysRng);
-    let private_key = rsa::RsaPrivateKey::new(&mut rng, bit_size)
+    let private_key = rsa::PrivateKey::new(&mut rng, bit_size)
         .map_err(|_| CryptoError::Internal("RSA key generation failed"))?;
     let public_key = private_key.to_public_key();
 
@@ -857,7 +857,7 @@ pub fn rsa_generate_keypair(bit_size: usize) -> Result<(Vec<u8>, Vec<u8>), Crypt
 #[must_use = "encryption result must be checked"]
 pub fn rsa_oaep_sha256_encrypt(pk_der: &[u8], plaintext: &[u8]) -> Result<Vec<u8>, CryptoError> {
     let public_key =
-        rsa::RsaPublicKey::from_public_key_der(pk_der).map_err(|_| CryptoError::InvalidKey)?;
+        rsa::PublicKey::from_public_key_der(pk_der).map_err(|_| CryptoError::InvalidKey)?;
     let encrypting_key = oaep::EncryptingKey::<Sha256>::new(public_key);
     let mut rng = UnwrapErr(SysRng);
     encrypting_key
@@ -871,7 +871,7 @@ pub fn rsa_oaep_sha256_encrypt(pk_der: &[u8], plaintext: &[u8]) -> Result<Vec<u8
 #[must_use = "decryption result must be checked"]
 pub fn rsa_oaep_sha256_decrypt(sk_der: &[u8], ciphertext: &[u8]) -> Result<Vec<u8>, CryptoError> {
     let private_key =
-        rsa::RsaPrivateKey::from_pkcs8_der(sk_der).map_err(|_| CryptoError::InvalidKey)?;
+        rsa::PrivateKey::from_pkcs8_der(sk_der).map_err(|_| CryptoError::InvalidKey)?;
     let decrypting_key = oaep::DecryptingKey::<Sha256>::new(private_key);
     decrypting_key
         .decrypt(ciphertext)
@@ -898,7 +898,7 @@ mod tests {
         let signer2 = RsaPkcs1v15Sha256Signer::from_pkcs8_pem(&pem).unwrap();
 
         // Build matching verifier via SPKI PEM round-trip.
-        let pk_pem = rsa::RsaPrivateKey::from_pkcs8_der(&sk_der)
+        let pk_pem = rsa::PrivateKey::from_pkcs8_der(&sk_der)
             .unwrap()
             .to_public_key()
             .to_public_key_pem(LineEnding::LF)
@@ -922,7 +922,7 @@ mod tests {
         let signer2 = RsaPssSha256Signer::from_pkcs1_der(&pkcs1_der).unwrap();
 
         // Build verifier from PKCS#1 DER of public key.
-        let rsa_sk = rsa::RsaPrivateKey::from_pkcs8_der(&sk_der).unwrap();
+        let rsa_sk = rsa::PrivateKey::from_pkcs8_der(&sk_der).unwrap();
         let pk_pkcs1_der = rsa_sk.to_public_key().to_pkcs1_der().unwrap();
         let verifier = RsaPssSha256Verifier::from_pkcs1_der(pk_pkcs1_der.as_bytes()).unwrap();
 
@@ -983,7 +983,7 @@ mod tests {
         let signer2 = RsaPkcs1v15Sha256Signer::from_pkcs1_der(&pkcs1_der).unwrap();
 
         // Export PKCS#1 PEM and import that too.
-        let rsa_sk = rsa::RsaPrivateKey::from_pkcs8_der(&sk_der).unwrap();
+        let rsa_sk = rsa::PrivateKey::from_pkcs8_der(&sk_der).unwrap();
         let pkcs1_pem = rsa_sk.to_pkcs1_pem(LineEnding::LF).unwrap();
         let signer3 = RsaPkcs1v15Sha256Signer::from_pkcs1_pem(pkcs1_pem.as_str()).unwrap();
 

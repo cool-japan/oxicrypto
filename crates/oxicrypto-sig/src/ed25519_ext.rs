@@ -22,11 +22,13 @@
 //!
 //! # Architecture note
 //!
-//! This implementation uses the `curve25519-dalek 4.x` group primitives and
-//! SHA-512 directly, bypassing `ed25519-dalek`'s `sign_prehashed`/`with_context`
-//! APIs which are gated behind the `digest` feature on `digest 0.10` — a version
-//! incompatible with the workspace's `digest 0.11` chain. The underlying Ed25519
-//! arithmetic follows RFC 8032 §5.1 exactly.
+//! This implementation uses the `curve25519-dalek` group primitives and SHA-512
+//! directly rather than `ed25519-dalek`'s `sign_prehashed`/`with_context` APIs:
+//! `ed25519-dalek` offers no Ed25519ctx (`phflag = 0` with a context) at all, and
+//! its Ed25519ph entry points take a `Digest` state, whereas
+//! [`ed25519ph_sign_prehash`] / [`ed25519ph_verify_prehash`] accept an already
+//! computed 64-byte SHA-512 value. The underlying Ed25519 arithmetic follows
+//! RFC 8032 §5.1 exactly.
 //!
 //! RFC reference: <https://www.rfc-editor.org/rfc/rfc8032.html>
 
@@ -68,8 +70,11 @@ fn dom2(phflag: u8, ctx: &[u8]) -> Vec<u8> {
 fn expand_seed(seed: &[u8; 32]) -> (Scalar, [u8; 32]) {
     let h: [u8; 64] = Sha512::digest(seed).into();
     // clamp_integer clears/sets the co-factor and high bits per RFC 8032 §5.1.5.
-    let scalar_bytes: [u8; 32] =
-        clamp_integer(h[..32].try_into().expect("infallible 32-byte slice"));
+    // `copy_from_slice` from the first 32 bytes of the 64-byte `h` cannot fail
+    // (both lengths are 32) and needs no `expect`.
+    let mut scalar_src = [0u8; 32];
+    scalar_src.copy_from_slice(&h[..32]);
+    let scalar_bytes: [u8; 32] = clamp_integer(scalar_src);
     let scalar = Scalar::from_bytes_mod_order(scalar_bytes);
     let mut prefix = [0u8; 32];
     prefix.copy_from_slice(&h[32..]);

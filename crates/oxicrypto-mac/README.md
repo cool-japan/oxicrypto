@@ -11,7 +11,7 @@ The crate is Pure Rust (`#![forbid(unsafe_code)]`) and written in a `no_std`-por
 
 ```toml
 [dependencies]
-oxicrypto-mac = "0.3.0"
+oxicrypto-mac = "0.3.1"
 ```
 
 ## Quick Start
@@ -162,4 +162,4 @@ All fallible operations return `oxicrypto_core::CryptoError`:
 
 ## License
 
-Apache-2.0 — COOLJAPAN OU (Team Kitasan)
+Apache-2.0 — COOLJAPAN OU (Team KitaSan)

@@ -11,7 +11,7 @@ The crate is Pure Rust (`#![forbid(unsafe_code)]`), building on `x25519-dalek`, 
 
 ```toml
 [dependencies]
-oxicrypto-kex = "0.3.0"
+oxicrypto-kex = "0.3.1"
 ```
 
 ## Quick Start
@@ -181,4 +181,4 @@ All fallible operations return `oxicrypto_core::CryptoError`:
 
 ## License
 
-Apache-2.0 — COOLJAPAN OU (Team Kitasan)
+Apache-2.0 — COOLJAPAN OU (Team KitaSan)

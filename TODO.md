@@ -1,5 +1,7 @@
 # OxiCrypto TODO
 
+**v0.3.1 released 2026-12-14 — maintenance release: `oxicrypto-sig` builds again on a fresh dependency resolve (`rsa` 0.10.0 final moved `rsa::pkcs1v15` behind a `pkcs1v15` feature, which broke 0.3.0 for anyone without a lock file); the pre-release pins of `rsa`, `p384`, `p521`, `k256`, `argon2`, `aes-gcm-siv`, `ocb3`, `ccm`, `blake2` and `slh-dsa` moved to their final releases; a standalone cargo-formal verification package for `oxicrypto-hash` (`crates/oxicrypto-hash/formal/`, unpublished). 1627 tests pass. QR-UOV, planned as the 0.3.1 headline, moves to 0.3.2 (below).**
+
 **v0.3.0 released 2026-08-06 — SLH-DSA completed to all 12 FIPS 205 parameter sets (`SlhDsaShake192s`/`SlhDsaShake192f`), `negotiate_aead` TLS 1.3 cipher-suite negotiation in `oxicrypto-aead` (completing the `negotiate_mac`/`negotiate_sig`/`negotiate_kex` set), coverage-guided `cargo-fuzz` harnesses for the AEAD/MAC/PQ/KDF untrusted-input decoders (4 new fuzz crates plus a build fix for the pre-existing `oxicrypto-hash` one), runnable `examples/` for all 9 previously-example-less publishable sub-crates, workspace-root `rustfmt.toml`/`clippy.toml`, a scoped `ring` `wrappers` exception in `deny.toml` (`cargo deny check bans` now clean), `PqKeyShare::to_wire` made fallible (**breaking** — `Result<Vec<u8>, CryptoError>` instead of a silently-truncating `len as u16`), `oxicode` 0.2.4 → 0.2.6, and a security fix (`oxicrypto-kdf` bcrypt verification no longer panics on a non-ASCII hash string — a char-boundary panic-DoS on externally-sourced hashes). 1627 tests pass with default features (25 `#[ignore]`-gated), plus 26 doctests; the workspace is validated with **default features only** — the two bounded-FFI adapter crates are outside the Pure-Rust `--all-features` validation matrix.**
 
 **v0.2.1 released 2026-07-17 — ML-DSA-87 stack-safety (`stack_safe` module: `run_on_large_stack` + `mldsa87_*_stack_safe`, a measured 2 MiB worker-thread stack vs. the old hardcoded 8 MiB), genuine `core`-only builds via a new default-on `alloc` Cargo feature on `oxicrypto-core`/`oxicrypto-hash` (supersedes the old `no_std` feature; `cargo build --no-default-features` now links only `core`), a PQ→HKDF→AEAD hybrid public-key encryption integration test in the facade, the `aead` 0.5→0.6 `AeadInOut` migration (internal, non-breaking), a new `bench_arch_profile.sh` per-architecture benchmarking script, new `CONTRIBUTING.md`/`SECURITY.md` governance docs, dependency upgrades, and a security fix (`oxicrypto-mac` truncated-HMAC `verify_truncated`/`mac_truncated` now reject an oversized tag/output length with `CryptoError::BadInput` instead of panicking). 1736 tests pass (`--all-features`; 1612 with default features).**
@@ -12,6 +14,76 @@
 
 **v0.1.1 released 2026-06-04 — version bump; all milestones M0–M5 complete.
 1558 tests pass. Backlog items below are post-1.0 scope.**
+
+## 0.3.2 Headline (beta) — QR-UOV in a new crate `oxicrypto-qruov`
+
+_Added 2026-11-14. A **new initiative**, **beta** by design. The bar is a faithful, readable Pure Rust port of the official QR-UOV reference implementation that reproduces the official KATs byte-for-byte — enough to learn the scheme from and iterate on; not production-hardened, not optimized, not constant-time. QR-UOV is a Japanese-designed multivariate signature: UOV whose quadratic-form matrices are built from L×L blocks representing elements of F_q[x]/(f), which shrinks the public key roughly L-fold. It is a NIST Additional Digital Signatures **Round 3** candidate (announced 2026-05-14, NIST IR 8610; Round 3 is expected to run ~2 years), **not a standard** — the beta label stays until NIST's process concludes._
+
+**Upstream sources** (verified 2026-11-14; `github.com/qruov/qruov` is only an umbrella README of links, not code):
+- **Porting source — https://github.com/qruov/round3**: the frozen Round 3 submission (listed 2026-09-07; `src/ref` / `src/opt` / `src/avx2`; PRs ignored). Port `src/ref/qruov.c` plus the shared `src/*.{c,h}`. Non-NIST files are 0BSD.
+- **Live fixes — https://github.com/qruov/round3-liboqs** (2026-11-05): upstream now takes PRs here; diff it against `round3` before release and decide (and document) which one the crate tracks.
+- **KATs — https://github.com/qruov/kat** → `round3/kat_q{7,31,127}_{aes,shake}.zip`; `test/KAT_SHA256SUMS.txt` in `qruov/round3` (30 lines) holds the SHA-256 of every `<set>-<prg>/PQCsignKAT_32.rsp`.
+- **Spec / NIST package — https://csrc.nist.gov/projects/pqc-dig-sig/round-3-additional-signatures**: `qruov_specifications.pdf`, `QR_UOV - Round3.zip` (152 MB), `QR_UOV-Round3-KAT.zip` (222 MB), Round 3 IP statements. Team site: https://info.isl.ntt.co.jp/crypt/qruov/
+- History / later optimization only: `qruov/round2` (portable64 / AVX2 / AVX512; Round 2 seed expansion and parameter list differ), `qruov/round1`; Amagasa–Ueno–Homma, "AVX2 Implementation of QR-UOV for Modern x86 Processors", TCHES 2026(2):325–346, doi:10.46586/tches.v2026.i2.325-346.
+
+**Parameter sets** — all 15 are in scope, each with both public-seed PRGs (AES-128-CTR, SHAKE128) → **30 variants**. Values from `src/qruov_param.h`; δ is fixed by q; pk/sig byte sizes are derived from the `src/qruov.h` macros (sk is always the 32-byte `seed_sk`). The quotient polynomial f is given by `fc`/`fc0`/`fe` — take its exact form from `qrop.c`/`fql.h`, do not guess it.
+
+| Set | Level | q | L | v | m | δ | fc | fc0 | fe | pk (B) | sig (B) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1q7L10 | I | 7 | 10 | 740 | 100 | 4 | 2 | 1 | 1 | 20641 | 331 |
+| 1q31L3 | I | 31 | 3 | 165 | 60 | 3 | 1 | 1 | 1 | 23641 | 157 |
+| 1q31L10 | I | 31 | 10 | 600 | 70 | 3 | 5 | 1 | 3 | 12266 | 435 |
+| 1q127L3 (upstream default) | I | 127 | 3 | 156 | 54 | 2 | 1 | 1 | 1 | 24256 | 200 |
+| 1q127L10 (new in Round 3) | I | 127 | 10 | 540 | 60 | 2 | 2 | 1 | 3 | 11041 | 541 |
+| 3q7L10 | III | 7 | 10 | 1100 | 140 | 4 | 2 | 1 | 1 | 55141 | 489 |
+| 3q31L3 | III | 31 | 3 | 246 | 87 | 3 | 1 | 1 | 1 | 70976 | 233 |
+| 3q31L10 | III | 31 | 10 | 890 | 100 | 3 | 5 | 1 | 3 | 34391 | 643 |
+| 3q127L3 | III | 127 | 3 | 228 | 78 | 2 | 1 | 1 | 1 | 71884 | 292 |
+| 3q127L10 (new in Round 3) | III | 127 | 10 | 820 | 90 | 2 | 2 | 1 | 3 | 35454 | 821 |
+| 5q7L10 | V | 7 | 10 | 1490 | 190 | 4 | 2 | 1 | 1 | 135391 | 662 |
+| 5q31L3 | V | 31 | 3 | 324 | 114 | 3 | 1 | 1 | 1 | 158405 | 306 |
+| 5q31L10 | V | 31 | 10 | 1120 | 120 | 3 | 5 | 1 | 3 | 58516 | 807 |
+| 5q127L3 | V | 127 | 3 | 306 | 105 | 2 | 1 | 1 | 1 | 173660 | 392 |
+| 5q127L10 (new in Round 3) | V | 127 | 10 | 1040 | 110 | 2 | 2 | 1 | 3 | 63541 | 1039 |
+
+- [ ] **`oxicrypto-qruov` — QR-UOV Round 3, Pure Rust reference port (beta)**
+  - **Goal:** keygen / sign / verify for all 30 variants, byte-exact with the official Round 3 KATs. Pure Rust (`#![forbid(unsafe_code)]`, no `unwrap`, no FFI): the C reference builds against OpenSSL `libcrypto` ≥ 3.0 for AES/SHAKE; this crate uses the workspace's RustCrypto `aes` + `shake` instead. **Gate:** for every variant, SHA-256 of the regenerated `PQCsignKAT_32.rsp` equals its line in upstream `test/KAT_SHA256SUMS.txt`.
+  - **Design** (facts from `src/qruov.h`, `src/prg.h`, `src/qruov_common.h` and the `round3` README; ⚑ = confirm in the not-yet-read sources before coding):
+    - Keys: sk = `seed_sk` (32 B) only; `seed_pk` (16 B) = SHAKE256(`seed_sk` ‖ 0x0001) (⚑ byte order of the 2-byte separator). pk = `seed_pk` + P3 bit-packed at 7/5/3 bits per coefficient for q = 127/31/7 (`m·L·M(M+1)/2` coefficients, M = m/L). sig = salt (16/24/32 B for level I/III/V) + packed s (`L·N` coefficients, N = (v+m)/L). (⚑ field and bit-packing order.)
+    - Expansion: secret side = SHAKE256 from `seed_sk`; public side = AES-128-CTR (upstream default, `PRG_IS_AES=1`) or SHAKE128 from `seed_pk` through the index-addressed `prg_yield(ctx, out, index: u16, len)` — its counter/IV layout is upstream-specific (⚑ `prg.c`), so hand-roll CTR over `aes::Aes128` rather than pulling in `ctr`.
+    - Signing takes three 32-byte seeds `seed_y` / `seed_r` / `seed_sol`, fails (and retries) when the rank of the oil linear system is < m − δ (⚑ retry / salt-resample semantics in `qruov_common_sign_solve_oil` / `sign.c`), and canonicalizes s; verification enforces the matching canonical-s check (`qruov_common_is_canonical_s`, ⚑ where it is applied) and consumes no randomness.
+    - **RNG injection reproduces the KATs through the public API:** `generate(rng)` / `sign(sk, msg, rng)` draw from the caller's RNG in exactly the C reference's `randombytes` order and chunk sizes (including the extra draws a rank-failure retry consumes), so a test-only NIST AES-256 CTR_DRBG (`tests/common/`) replays `PQCgenKAT_sign` without any deterministic hazmat API. Unlike `oxicrypto-pq`'s ML-KEM KAT files (gated on `hazmat-test-vectors`, which no member enables, so the default-features validation skips them), the QR-UOV KATs must run in the default-features validation.
+    - API mirrors `oxicrypto-pq`: one marker type per variant (e.g. `QrUov1q127L3Aes` / `QrUov1q127L3Shake`, 30 in total) generated by an `impl_qruov_param!` macro (cf. `impl_slh_dsa_param!` in `slh_dsa.rs`) over a single runtime-parameterized core, so the arithmetic is written once; each type has `generate` / `sign` / `verify`, `to_bytes` / `from_bytes`, `PUBLIC_KEY_LEN` / `SECRET_KEY_LEN` / `SIGNATURE_LEN`, `oxicrypto_core::Signer` / `Verifier` impls (as for `MlDsa65`), and `#[must_use]`.
+    - Secret hygiene: the signing key and every expanded secret buffer are `Zeroize` + `ZeroizeOnDrop`; `Debug` prints the algorithm and length only; malformed-length or out-of-range input → `CryptoError`, never a panic.
+    - Memory: all matrices are heap `Vec`s — the P1 expansion alone reaches ~21.2 M F_q coefficients for 5q7L10 (`m·L·V(V+1)/2`, V = v/L) — stream it per PRG index where the reference's structure allows; everything must pass on the default 2 MiB test-thread stack (the ML-DSA-87 lesson, `oxicrypto-pq/src/stack_safe.rs`).
+  - **Files:**
+    - Workspace `Cargo.toml`: `members += "crates/oxicrypto-qruov"`; `[workspace.dependencies] oxicrypto-qruov = { path = "crates/oxicrypto-qruov", version = "0.3.2" }`; `[profile.dev.package.oxicrypto-qruov] opt-level = 3` (the arithmetic lives in this crate, so the L10/q7 sets crawl at opt-level 0 — same reason as the `oxicrypto-pq` entry).
+    - `crates/oxicrypto-qruov/` (NEW): `Cargo.toml` (`*.workspace = true` only: `oxicrypto-core`, `aes`, `shake`, `rand_core`, `zeroize`, …; `default = []`); `README.md` with a beta / not-constant-time / Round-3-candidate banner; `src/` split by concern (params, F_q + quotient-ring arithmetic, bit-packing, PRG, expansion, keygen, sign, verify, linear solver), every file < 2000 lines; `tests/` (KAT tiers, round-trip, chaos, default-stack); `tests/data/` (`KAT_SHA256SUMS.txt` verbatim + a small count-0 subset — never the multi-hundred-MB zips); `examples/qruov_basics.rs`; a criterion bench; `fuzz/` with its own `[workspace]` table (`verify` / `from_bytes` never panic).
+    - Facade `crates/oxicrypto`: new off-by-default feature `qruov-preview = ["dep:oxicrypto-qruov"]` → `pub mod qruov`, deliberately **separate from `pq-preview`** (QR-UOV is a candidate, not a FIPS standard); update the `lib.rs` feature tables and `enabled_features()` / `available_algorithms()`.
+    - Outside the repo: `../pub_oxicrypto.sh` `CRATES=(…)` — insert `"oxicrypto-qruov"` before `"oxicrypto"`.
+    - At release only: root `README.md` crate table, `CHANGELOG.md` `[0.3.2]`, the release line at the top of this file.
+  - **Prerequisites:** (1) read the not-yet-read upstream sources — `src/ref/qruov.c`, `src/sign.c`, `src/qruov_common.c`, `src/prg.c`, `src/prim.c`, `src/qrop.c`, `src/fql.h`, `src/gf.h`, `src/qruov_tau.h`, `src/linsys.c`, `src/rng.c`, `src/PQCgenKAT_sign.c` — and the spec PDF; (2) diff `round3` vs `round3-liboqs` for KAT-affecting changes; (3) download one KAT zip per q into a scratch dir (outside the repo) and extract the count-0 records. No new external crates: `aes`, `shake`, `rand_core`, `zeroize`, `subtle` are already workspace deps.
+  - **Tests:**
+    - **Tier 1** (default features, every run): the count-0 record of all 30 variants, compared field by field (sk → pk → sm, as vendored hex or SHA-256 digests) so a divergence is localized. With the stock NIST harness, count 0's `seed` is the familiar `061550234D158C5E…` that opens every NIST PQC KAT file — a DRBG smoke check.
+    - **Tier 2** (`#[ignore]`, release, `--run-ignored`): regenerate all 100 records per variant and match the whole-file SHA-256 against `KAT_SHA256SUMS.txt` — 30/30.
+    - Sign → verify round-trips for every variant; wrong message / flipped salt or s bit / non-canonical s / wrong-length pk or sig → `CryptoError`, no panic; keygen + sign + verify on the default test stack; fuzz smoke run.
+  - **Risk:**
+    - Reproduction details not yet read (the ⚑ items) — bring up `1q127L3`/AES first and compare field by field; optionally build the C reference in a scratch dir (`gmake`, OpenSSL 3) purely as a dev-time oracle for intermediate values, never as a dependency.
+    - Cost: big variants are heavy (pk up to 173,660 B for 5q127L3; P1 up to ~21.2 M coefficients for 5q7L10) — mitigated by the opt-level-3 profile entry and the ignore-gated full KATs.
+    - Side channels: the upstream reference is explicitly not constant-time (data-dependent rank / retry) — make no CT claim; say so in the README and rustdoc.
+    - Spec churn during Round 3: Round 3 already changed the seed expansion and added the q127/L10 sets relative to Round 2 — record the targeted upstream commit in the KAT test's doc comment and re-check on every release.
+    - License / IP: non-NIST upstream files are 0BSD (port freely; keep an acknowledgement anyway). The NIST-derived pieces (`rng.c` DRBG, `PQCgenKAT_sign.c`, `api.h`) carry NIST's notice — a modified work states its changes and their date and acknowledges NIST — so put that notice on the Rust DRBG / KAT-formatter test code. The Round 3 IP statements (scanned PDF, signed 2026-07/08) show all 16 submitters declaring no patents or patent applications on QR-UOV (Amagasa's form is a single-option variant with only that clause) — consistent with the Patent-Free policy.
+  - **Phases (ordered):**
+    - [ ] P0 — prerequisites (1)–(3); count-0 subset into `tests/data/`
+    - [ ] P1 — crate scaffold + workspace / profile wiring + README banner
+    - [ ] P2 — primitives with unit tests: F_q (7/31/127), quotient-ring ops, bit-packing, AES-128-CTR / SHAKE128 PRG, SHAKE256 expansion; test-side NIST DRBG + `.rsp` formatter
+    - [ ] P3 — keygen for `1q127L3` (AES) → count-0 pk matches
+    - [ ] P4 — sign + verify for `1q127L3` (AES) → count-0 sm matches; retry path exercised
+    - [ ] P5 — all 15 sets × {AES, SHAKE} via the macro: Tier 1 30/30, then Tier 2 30/30
+    - [ ] P6 — API polish (Signer/Verifier, zeroize, Debug, errors), example, bench, fuzz, facade `qruov-preview`, publish-script entry
+    - [ ] P7 — gates: nextest (default features) + clippy `-D warnings` + fmt + `cargo deny check bans` + `rslines 50` + purity tree-grep (no `openssl` / `*-sys`)
+  - **Non-goals for the beta:** the `opt` / `avx2` techniques (evaluation–interpolation keygen, precomputed verification terms), constant-time hardening, liboqs / SUPERCOP glue, Round 1/2 parameter sets.
+  - **Graduation (post-0.3.2):** drop "beta" only after NIST's Round 3 outcome and a re-check against the final spec; then consider the `opt`-style keygen and a `formal/` package (cargo-formal) for the F_q / bit-packing invariants, following `crates/oxicrypto-hash/formal`.
 
 Milestones derived from `../phase2/oxicrypto_blueprint.md` §Phased milestones.
 
@@ -127,7 +199,7 @@ Each subcrate has a detailed `TODO.md` in its directory. Below is a summary inde
 - RSA-PSS SHA-384/512, RSA-OAEP, RSA key generation
 - `Signer`/`Verifier` trait impls for ECDSA, Ed448, RSA (currently inherent methods)
 - FROST threshold signatures, MuSig2 multisig
-- Track RC deps: `rsa 0.10.0-rc.18`, `p256/p384/p521 0.14.0-rc.9`, `ed448-goldilocks 0.14.0-pre.12`
+- Track RC deps: `rsa 0.10.0-rc.18`, `p256/p384/p521 0.14.0-rc.9`, `ed448-goldilocks 0.14.0-pre.12` (original plan; since 0.3.1 only `ed448-goldilocks` 0.14.0-pre.15 is still a pre-release)
 - Estimated new SLOC: ~1200
 
 ### oxicrypto-kex (crates/oxicrypto-kex/TODO.md)
@@ -148,7 +220,7 @@ Each subcrate has a detailed `TODO.md` in its directory. Below is a summary inde
 - KBKDF (SP 800-108)
 - PHC string format for Argon2
 - Recommended parameter presets
-- Track RC dep: `argon2 0.6.0-rc.8`
+- Track RC dep: `argon2 0.6.0-rc.8` (original plan; `argon2` 0.6.0 final since 0.3.1)
 - Estimated new SLOC: ~650
 
 ### oxicrypto-rand (crates/oxicrypto-rand/TODO.md)
@@ -171,6 +243,7 @@ Each subcrate has a detailed `TODO.md` in its directory. Below is a summary inde
 - Zeroize on drop for private keys and shared secrets
 - [x] Fix ML-DSA-87 stack overflow — measured (~768 KiB debug, not 8 MiB) + `stack_safe` module (`run_on_large_stack`, `mldsa87_*_stack_safe`, `OXICRYPTO_MLDSA_STACK` = 2 MiB); large arrays are already heap-backed upstream by `ml-dsa` (2026-07-17)
 - Estimated new SLOC: ~800
+- QR-UOV (NIST additional-signatures Round 3 candidate) is deliberately **not** added to this crate — it gets its own beta crate `oxicrypto-qruov` (0.3.2 headline; see § "0.3.2 Headline (beta)" at the top of this file).
 
 ### oxicrypto (facade) (crates/oxicrypto/TODO.md)
 **Current:** 2520 SLOC (was 477 at M0). **Priority:** Medium.

@@ -139,5 +139,5 @@ Post-quantum cryptography suite (~4,310 SLOC across 6 files: `hybrid.rs`, `lib.r
   **BLOCKED: cross-crate** — Requires `oxitls` to expose key-share extension API; blocked on oxitls PQ roadmap
 - [x] Add ML-KEM and ML-DSA benchmarks to `oxicrypto-bench` criterion suite (done — `oxicrypto-bench/benches/pq.rs` covers ML-KEM-512/768/1024 keygen/encap/decap and ML-DSA-44/65/87 keygen/sign/verify; see `oxicrypto-bench/TODO.md` lines 18-19)
 - [ ] Track `ml-kem` and `ml-dsa` crate updates: pin exact versions until 1.0 to avoid API breakage
-  **DEFERRED: maintenance** — Cargo.toml already pins the exact latest crates.io releases (`ml-kem = "0.3.2"`, `ml-dsa = "0.1.1"`; re-verified 2026-07-17 via `cargo search` — both are the newest published versions, so the Latest-crates policy requires no bump). Ongoing monitoring task, no code changes needed.
+  **DEFERRED: maintenance** — root `Cargo.toml` requires the latest crates.io releases (`ml-kem = "0.3.8"`, `ml-dsa = "0.1.3"` as of 0.3.1, 2026-12-14; plain caret requirements, locked by `Cargo.lock`). Ongoing monitoring task, no code changes needed.
 - [x] Research `slh-dsa` crate availability on crates.io for SLH-DSA (FIPS 205) implementation

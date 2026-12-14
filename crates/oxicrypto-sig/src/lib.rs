@@ -229,7 +229,7 @@ pub fn schnorr_bip340_generate_keypair<R: rand_core::TryCryptoRng + ?Sized>(
 /// `signing_key_bytes` is a 32-byte seed wrapped in [`SecretKey`].
 ///
 /// This function uses the supplied RNG to fill a 32-byte seed and constructs
-/// the key pair from it, avoiding the `rand_core` 0.6/0.10 version boundary.
+/// the key pair from it, so the seed itself can be returned to the caller.
 #[must_use = "key pair result must be used"]
 pub fn ed25519_generate_keypair<R: rand_core::TryCryptoRng + ?Sized>(
     rng: &mut R,

@@ -19,13 +19,13 @@ Full MAC layer (1117 SLOC across `lib.rs`, `hmac_streaming_hash.rs`, `tls.rs`; e
   - **Risk:** Low.
 - [x] Poly1305 one-time MAC (done 2026-05-25)
   - **Goal:** `Poly1305Mac` one-time authenticator (RFC 8439 §2.5), `Mac` impl with explicit one-time-key contract documented.
-  - **Design:** Uses poly1305 0.8.0 (pinned by chacha20poly1305 0.10 constraint). 32-byte one-time key, 16-byte tag. Uses `compute_unpadded` for correct partial-block handling. Documents MUST-NOT-reuse-key prominently.
+  - **Design:** Used poly1305 0.8.0 when written (pinned by chacha20poly1305 0.10); poly1305 0.9.x since 0.3.1 (required by chacha20poly1305 0.11). 32-byte one-time key, 16-byte tag. Uses `compute_unpadded` for correct partial-block handling. Documents MUST-NOT-reuse-key prominently.
   - **Files:** `crates/oxicrypto-mac/src/lib.rs`, `crates/oxicrypto-mac/Cargo.toml`, workspace `Cargo.toml`
   - **Tests:** RFC 8439 §2.5.2 test vector passes (KAT verified).
   - **Risk:** Low.
 - [x] CMAC-AES-128 / CMAC-AES-256 (done 2026-05-25)
   - **Goal:** `CmacAes128`, `CmacAes256` implementing `Mac` (NIST SP 800-38B).
-  - **Design:** cmac 0.8.0 requires cipher 0.5 (incompatible with aes 0.8/cipher 0.4). Added `aes-cipher05 = { package = "aes", version = "0.9.0" }` alias to workspace; coexists with aes 0.8. `cmac::Cmac<aes_cipher05::Aes128/256>`. 16-byte tag.
+  - **Design:** cmac 0.8.0 requires cipher 0.5 (incompatible with aes 0.8/cipher 0.4). Added `aes-cipher05 = { package = "aes", version = "0.9.0" }` alias to workspace; it coexisted with aes 0.8 when written, but since 0.3.1 the whole tree is on aes 0.9 and the alias resolves to the same single instance. `cmac::Cmac<aes_cipher05::Aes128/256>`. 16-byte tag.
   - **Files:** `crates/oxicrypto-mac/src/lib.rs`, `crates/oxicrypto-mac/Cargo.toml`, workspace `Cargo.toml`
   - **Tests:** NIST SP 800-38B Example 1 (K=2b7e..., empty msg, tag=bb1d6929...) passes.
   - **Risk:** Handled — dual aes versions coexist cleanly.

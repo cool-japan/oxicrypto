@@ -23,7 +23,7 @@ X25519, X448, ECDH P-256/P-384/P-521 Diffie-Hellman implemented, all behind the 
   - **Files:** `crates/oxicrypto-kex/src/lib.rs`
   - **Prerequisites:** x25519-dalek already a workspace dep
   - **Tests:** Generate keypair; use it in x25519_agree() call (the existing KeyAgreement trait); verify the generated secret works with the existing agree() implementation
-  - **Risk:** Low — StaticSecret::random_from_rng is a stable API in x25519-dalek 2.0
+  - **Risk:** Low — StaticSecret::random_from_rng is a stable API in x25519-dalek 2.0 (x25519-dalek 3.0.0 since 0.3.1)
 - [x] Add X448 ephemeral key pair generation: `x448_generate_keypair(rng)` with RFC 7748 clamping (done 2026-05-26)
 - [x] Add ECDH key pair generation for P-256/P-384/P-521 (~50 SLOC) (planned 2026-05-25)
   - **Goal:** ecdh_p256_generate_keypair(), ecdh_p384_generate_keypair(), ecdh_p521_generate_keypair() functions
